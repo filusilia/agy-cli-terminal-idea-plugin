@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <defs>
+    <linearGradient id="agyBgLarge" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="50%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="agyGlowLarge" x1="10" y1="5" x2="30" y2="35" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
+    </linearGradient>
+  </defs>
+  <rect width="40" height="40" rx="9" fill="url(#agyBgLarge)"/>
+  <path d="M6 30C11 34.5 29 34.5 34 30" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+  <path d="M20 6L30.5 25H25.2.5L20 15.5L14.8 25H9.5L20 6Z" fill="url(#agyGlowLarge)"/>
+  <path d="M15 20.5L20 15.5L25 20.5" stroke="#06B6D4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
