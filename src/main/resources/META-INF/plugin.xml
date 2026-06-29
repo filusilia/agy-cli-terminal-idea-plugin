@@ -1,6 +1,6 @@
 <idea-plugin>
     <id>com.ilia.agyplugin</id>
-    <name>agy-cli-terminal-idea-plugin</name>
+    <name>agy-terminal</name>
     <vendor email="filus520@gmail.com" url="">akoako</vendor>
 
     <description><![CDATA[
@@ -26,7 +26,7 @@
                 class="com.ilia.agyplugin.action.AgyOpenTerminalAction"
                 text="打开 AGY 终端"
                 description="打开 IDEA 内置终端并运行配置好的 AGY 命令"
-                icon="AllIcons.Actions.Execute">
+                icon="icons/agy_logo.svg">
 
             <add-to-group group-id="MainToolbarRight" anchor="first"/>
             <add-to-group group-id="MainToolBar" anchor="last"/>

@@ -1,1 +1,1 @@
-rootProject.name = "agy-cli-terminal-idea-plugin"
+rootProject.name = "agy-terminal"

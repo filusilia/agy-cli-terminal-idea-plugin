@@ -1,17 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none">
   <defs>
     <linearGradient id="agyBgLarge" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#3B82F6"/>
-      <stop offset="50%" stop-color="#6366F1"/>
-      <stop offset="100%" stop-color="#8B5CF6"/>
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="50%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
     </linearGradient>
-    <linearGradient id="agyGlowLarge" x1="10" y1="5" x2="30" y2="35" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="100%" stop-color="#E0F2FE"/>
+
+    <linearGradient id="agyGlowLarge" x1="20" y1="7" x2="20" y2="25" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#E0F2FE" stop-opacity="0.65"/>
     </linearGradient>
+
+    <linearGradient id="tactileBorder" x1="0" y1="0" x2="0" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.05"/>
+    </linearGradient>
+
+    <filter id="premiumShadow" x="4" y="4" width="32" height="32" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="1.5" flood-color="#0F172A" flood-opacity="0.35"/>
+    </filter>
   </defs>
-  <rect width="40" height="40" rx="9" fill="url(#agyBgLarge)"/>
-  <path d="M6 30C11 34.5 29 34.5 34 30" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
-  <path d="M20 6L30.5 25H25.2.5L20 15.5L14.8 25H9.5L20 6Z" fill="url(#agyGlowLarge)"/>
-  <path d="M15 20.5L20 15.5L25 20.5" stroke="#06B6D4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect width="40" height="40" rx="10" fill="url(#agyBgLarge)"/>
+
+  <rect x="0.5" y="0.5" width="39" height="39" rx="9.5" stroke="url(#tactileBorder)" stroke-width="1" fill="none"/>
+
+  <path d="M7 29C12 33 28 33 33 29" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" opacity="0.75"/>
+
+  <g filter="url(#premiumShadow)">
+    <path d="M20 7L31 25H25.5L20 15.5L14.5 25H9L20 7Z" fill="url(#agyGlowLarge)"/>
+
+    <path d="M15.5 21L20 16.5L24.5 21" stroke="#06B6D4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
 </svg>
