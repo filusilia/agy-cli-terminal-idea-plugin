@@ -19,6 +19,8 @@
                 instance="com.ilia.agyplugin.settings.AgySettingsConfigurable"
                 id="com.ilia.agyplugin.settings.AgySettingsConfigurable"
                 displayName="AGY 终端配置"/>
+
+        <notificationGroup id="AGY Terminal" displayType="BALLOON"/>
     </extensions>
 
     <actions>

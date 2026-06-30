@@ -1,115 +1,83 @@
 package com.ilia.agyplugin.action
 
+import com.intellij.terminal.ui.TerminalWidget
 import com.ilia.agyplugin.AgyIcons
 import com.ilia.agyplugin.settings.AgySettingsState
-import com.intellij.openapi.actionSystem.AnAction
+import com.intellij.notification.NotificationGroupManager
+import com.intellij.notification.NotificationType
 import com.intellij.openapi.actionSystem.AnActionEvent
+import com.intellij.openapi.diagnostic.logger
+import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.wm.ToolWindowManager
 import org.jetbrains.plugins.terminal.TerminalToolWindowManager
-import java.io.OutputStream
 
-class AgyOpenTerminalAction : AnAction() {
+/**
+ * 工具栏按钮 Action：点击后在 IDEA 内置 Terminal 中打开一个新 Tab 并自动执行 AGY 命令。
+ *
+ * 继承 [DumbAwareAction]，使索引（indexing）期间也可用。
+ */
+class AgyOpenTerminalAction : DumbAwareAction() {
+
+    companion object {
+        private val LOG = logger<AgyOpenTerminalAction>()
+        private const val TERMINAL_TAB_NAME = "AGY Terminal"
+        private const val NOTIFICATION_GROUP_ID = "AGY Terminal"
+    }
 
     init {
         templatePresentation.icon = AgyIcons.AGY_ICON
     }
 
     override fun actionPerformed(e: AnActionEvent) {
-
         val project = e.project ?: return
         val command = AgySettingsState.instance.command.ifBlank { "agy" }
-
         openTerminalAndRunCommand(project, command)
     }
+
+    // ────────────────────────── Terminal 打开流程 ──────────────────────────
 
     private fun openTerminalAndRunCommand(project: Project, command: String) {
         val workingDirectory = project.basePath
 
         try {
-            val toolWindowManager = ToolWindowManager.getInstance(project)
-            val toolWindow = toolWindowManager.getToolWindow("Terminal")
+            val toolWindow = ToolWindowManager.getInstance(project).getToolWindow("Terminal")
 
-            // 确保 Terminal 工具窗口激活显示
-            toolWindow?.activate(Runnable {
-                executeTerminalCommand(project, workingDirectory, command)
-            }) ?: run {
-                executeTerminalCommand(project, workingDirectory, command)
+            if (toolWindow == null) {
+                notifyError(project, "未找到 Terminal 工具窗口，请确保已启用内置 Terminal 插件")
+                return
+            }
+
+            // 激活 Terminal 工具窗口后再创建 Shell 标签页
+            toolWindow.activate {
+                createShellAndExecute(project, workingDirectory, command)
             }
         } catch (ex: Exception) {
-            ex.printStackTrace()
+            LOG.error("打开终端失败: $command", ex)
+            notifyError(project, "打开终端失败: ${ex.localizedMessage}")
         }
     }
 
-    private fun executeTerminalCommand(project: Project, workingDirectory: String?, command: String) {
+    // ────────────────────────── Shell Widget 创建 ──────────────────────────
+
+    @Suppress("DEPRECATION")
+    private fun createShellAndExecute(project: Project, workingDirectory: String?, command: String) {
         try {
             val terminalManager = TerminalToolWindowManager.getInstance(project)
-            // 尝试多种 API 方法以适配 IntelliJ IDEA 各种新旧版本
-            var widget: Any? = invokeMethod(terminalManager, "createLocalShellWidget", workingDirectory, "AGY Terminal")
-                ?: invokeMethod(terminalManager, "createLocalShellWidget", workingDirectory)
-
-
-            if (widget == null) {
-                widget = invokeMethod(terminalManager, "createShellWidget", workingDirectory, "AGY Terminal", true, true)
-                    ?: invokeMethod(terminalManager, "createShellWidget", workingDirectory, "AGY Terminal")
-                    ?: invokeMethod(terminalManager, "createShellWidget", workingDirectory)
-            }
-
-            if (widget == null) {
-                widget = invokeMethod(terminalManager, "openTerminalIn", workingDirectory)
-            }
-
-            if (widget == null) {
-                widget = invokeMethod(terminalManager, "newTab", workingDirectory)
-            }
-
-            if (widget != null) {
-                executeCommandOnWidget(widget, command)
-            }
+            val widget: TerminalWidget = terminalManager.createShellWidget(workingDirectory, TERMINAL_TAB_NAME, true, true)
+            widget.sendCommandToExecute(command)
         } catch (e: Exception) {
-            e.printStackTrace()
+            LOG.error("执行终端命令失败: $command", e)
+            notifyError(project, "执行终端命令失败: ${e.localizedMessage}")
         }
     }
 
-    private fun invokeMethod(target: Any, methodName: String, vararg args: Any?): Any? {
-        val methods = target.javaClass.methods.filter { it.name == methodName }
-        for (method in methods) {
-            if (method.parameterCount == args.size) {
-                try {
-                    return method.invoke(target, *args)
-                } catch (e: Exception) {
-                    // 忽略异常，尝试下一个重载方法
-                }
-            }
-        }
-        return null
-    }
+    // ────────────────────────── 通知工具方法 ──────────────────────────
 
-    private fun executeCommandOnWidget(widget: Any, command: String) {
-        try {
-            // 方式 A: executeCommand
-            val executed = invokeMethod(widget, "executeCommand", command)
-            if (executed != null) return
-
-            // 方式 B: sendCommandToExecute
-            val sendExecuted = invokeMethod(widget, "sendCommandToExecute", command)
-            if (sendExecuted != null) return
-
-            // 方式 C: 通过 TtyConnector 写入字符流
-            val ttyConnector = invokeMethod(widget, "getTtyConnector")
-            if (ttyConnector != null) {
-                val writeResult = invokeMethod(ttyConnector, "write", "$command\n")
-                    ?: invokeMethod(ttyConnector, "write", "$command\r\n")
-                if (writeResult != null) return
-
-                val outputStream = invokeMethod(ttyConnector, "getOutputStream") as? OutputStream
-                if (outputStream != null) {
-                    outputStream.write("$command\n".toByteArray(Charsets.UTF_8))
-                    outputStream.flush()
-                }
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
+    private fun notifyError(project: Project, content: String) {
+        NotificationGroupManager.getInstance()
+            .getNotificationGroup(NOTIFICATION_GROUP_ID)
+            .createNotification("AGY Terminal", content, NotificationType.ERROR)
+            .notify(project)
     }
 }
