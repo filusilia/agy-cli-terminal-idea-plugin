@@ -6,10 +6,33 @@ plugins {
 group = property("pluginGroup")!!
 version = property("pluginVersion")!!
 
-// 统一锁死 Java / Kotlin 编译工具链为 JDK 17
+// Gradle runs on the configured local JDK 25, while the plugin targets the
+// Java 21 runtime bundled with the minimum supported IDE (2026.1).
 java {
     toolchain {
         languageVersion.set(JavaLanguageVersion.of(25))
+    }
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+    }
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.release.set(21)
+}
+
+gradle.projectsEvaluated {
+    java {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>().configureEach {
+        compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
     }
 }
 
@@ -32,7 +55,6 @@ intellijPlatform {
         name.set("agy-terminal")
         ideaVersion {
             sinceBuild.set("261")
-            untilBuild.set("261.*")
         }
     }
 }

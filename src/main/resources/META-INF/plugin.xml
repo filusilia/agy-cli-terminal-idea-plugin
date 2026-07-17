@@ -4,7 +4,7 @@
     <vendor email="filus520@gmail.com" url="">akoako</vendor>
 
     <description><![CDATA[
-    IntelliJ IDEA 插件，在工具栏提供快捷图标，一键唤起内置 Terminal 并自动运行指定的 AGY 命令行工具。<br>
+    AGY Terminal Launcher for IntelliJ IDEA opens the built-in Terminal and automatically runs the configured AGY command.<br>
     支持在设置界面中（设置 -> 工具 -> AGY 终端配置）自定义启动命令。
     ]]></description>
 
